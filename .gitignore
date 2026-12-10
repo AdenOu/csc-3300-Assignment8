@@ -1,0 +1,11 @@
+# Ignore dependency folders
+node_modules/
+venv/
+
+# Ignore environment and secret files
+.env
+secret.json
+
+# Ignore system and log files
+.DS_Store
+*.log
