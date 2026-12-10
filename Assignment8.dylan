@@ -151,3 +151,75 @@ define function user-error (value)
               format-arguments: vector(serialize(value))));
 end function user-error;
 
+//evaluates primitive operations
+define function apply-prim (primitive :: <prim-v>, args :: <list>)
+  let primitive-name = prim-v-name (primitive);
+  if (primitive-name == #"+") //hash before quotes signals that a special symbol is being used in the string
+    let (left, right) = two-real-args(args);
+    numeric-add(left, right)
+  elseif (primitive-name == #"-")
+    let (left, right) = two-real-args(args);
+    numeric-subtract(left, right)
+  elseif (primitive-name == #"*")
+    let (left, right) = two-real-args(args);
+    numeric-multiply(left, right)
+  elseif (primitive-name == #"/")
+    let (left, right) = two-real-args(args);
+    numeric-divide(left, right)
+  elseif (primitive-name == #"<=")
+    let (left, right) = two-real-args(args);
+    less-than-eq?(left, right)
+  elseif (primitive-name == #"=")
+    let (left, right) = two-real-args(args);
+    value-equal(left, right)
+  else
+    drmg-error(#"apply-prim", "unknown primitive operator", primitive-name)
+  elseif (primitive-name == #"substring")
+    if (size(args) = 3)
+                   & instance?(element(args, 0), <string>)
+                   & natural-number?(element(args, 1))
+                   & natural-number?(element(args, 2))
+      let(text) = element(args, 0);
+      let(start) = element(args, 1);
+      let(end) = element(args, 2);
+      if (start > stop)
+        drmg-error(#"apply-prim", "substring start index is greater than end index", args)
+      elseif (end > size(text))
+        drmg-error(#"apply-prim", "substring end index is greater than string length", args)
+      elseif (start > size(text))
+        drmg-error(#"apply-prim", "substring start index is greater than string length", args)
+      else
+        substring(text, start, end)
+      end if
+    else 
+      drmg-error(#"apply-prim", "substring expects a string and two natural numbers", args)
+    end if
+  elseif (primitive-name == #"equal?")
+    if (size(args) = 2)
+      value-equal(element(args, 0), element(args, 1))
+    else
+      drmg-error(#"apply-prim", "equal? expects exactly two args", args)
+    end if
+  elseif (primitive-name == #"error")
+    if (size(args) = 1)
+      user-error(element(args, 0))
+    else
+      drmg-error(#"apply-prim", "error expects exactly one arg", args)
+    end if
+  else
+    drmg-error(#"apply-prim", "unknown primitive operator", primitive-name)
+  end if;
+end function apply-prim;
+
+/* 
+interp should expect something like:
+make(<app-c>,
+     fun: make(<id-c>, name: #"*"),
+     args: list(
+       make(<num-c>, n: 3),
+       make(<num-c>, n: 4)))
+
+concrete syntax for the above would be:
+(* 3 4)
+*/
+
