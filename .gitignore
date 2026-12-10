@@ -9,3 +9,7 @@ secret.json
 # Ignore system and log files
 .DS_Store
 *.log
+
+# Ignore Dylan build output
+_build/
+*.hdp
