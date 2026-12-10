@@ -3,7 +3,7 @@ Module: Assignment8
 // Status: interp, closures, all primitives, local (desugared), tests.
 // No parser - test ASTs are built by hand with the mk- functions.
 
-// ---------- AST ----------
+// AST
 
 define abstract class <expr-c> (<object>) end class;
 
@@ -35,7 +35,7 @@ define class <app-c> (<expr-c>)
   constant slot app-c-args :: <list>, required-init-keyword: args:;
 end class;
 
-// ---------- values + environments ----------
+// values + environments
 // numbers, strings, and booleans are just Dylan's own values
 
 define constant <env> = <list>;
@@ -55,7 +55,7 @@ define class <binding> (<object>)
   constant slot binding-value, required-init-keyword: value:;
 end class;
 
-// ---------- helpers ----------
+//  helpers
 
 // every error message has to contain DRMG
 define function drmg-error (where :: <symbol>, msg :: <string>, info)
@@ -95,7 +95,7 @@ define function extend-env (names :: <list>, vals :: <list>, env :: <env>)
   end
 end;
 
-// ---------- primitives ----------
+//  primitives
 
 define function check-arity (op :: <symbol>, args :: <list>, n :: <integer>)
   if (size(args) ~= n)
@@ -174,7 +174,7 @@ define function apply-prim (name :: <symbol>, args :: <list>)
   end
 end;
 
-// ---------- interp ----------
+// INTERP
 // one method per node type - Dylan picks the right one by the type of e
 
 define generic interp (e :: <expr-c>, env :: <env>) => (v);
@@ -226,7 +226,7 @@ define function top-interp (e :: <expr-c>) => (s :: <string>)
   serialize(interp(e, top-env))
 end;
 
-// ---------- building ASTs by hand (no parser) ----------
+// building ASTs by hand (no parser)
 
 define function num (n) make(<num-c>, n: n) end;
 define function str (s) make(<str-c>, s: s) end;
@@ -240,7 +240,7 @@ define function local-expr (names :: <list>, vals :: <list>, body)
   make(<app-c>, fun: lam(names, body), args: vals)
 end;
 
-// ---------- tests ----------
+// tests
 
 define variable *passed* = 0;
 define variable *failed* = 0;
@@ -323,3 +323,4 @@ define function main ()
 end;
 
 main();
+
