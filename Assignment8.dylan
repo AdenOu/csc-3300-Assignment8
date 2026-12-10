@@ -65,7 +65,7 @@ define function drmg-error (where :: <symbol>, message :: <string>, program)
 end function drmg-error;
 
 define function number-value? (value)
-  instance?(value, <real>) | instance?(value, <drmg-fraction>)
+  instance?(value, <real>)
 end function number-value?;
 
 define function numeric-add (left, right)
@@ -205,7 +205,7 @@ define function apply-prim (primitive :: <prim-v>, args :: <list>)
                    & natural-number?(element(args, 2))
       let(text) = element(args, 0);
       let(start) = element(args, 1);
-      let(end) = element(args, 2);
+      let end-index = element(args, 2);
       if (start > stop)
         drmg-error(#"apply-prim", "substring start index is greater than end index", args)
       elseif (end > size(text))
