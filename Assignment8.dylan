@@ -1,14 +1,16 @@
 Module: Assignment8
 
+// abstract syntax tree
 define abstract class <expr-c> (<object>)
 end class <expr-c>;
 
-//(struct numC ([n : Real]) #:transparent)
+// (struct numC ([n : Real]) #:transparent)
 define class <num-c> (<expr-c>)
-  //[n : Real]
+  // [n : Real]
   constant slot num-c-n, 
 
-  //requires that each dylan object of this class be initialized with a keyword argument n: (e.g., (make(<num-c>, n: 5.0)))
+  // requires that each dylan object of this class be initialized with a keyword argument n: 
+  // (e.g., (make(<num-c>, n: 5.0)))
   required-init-keyword: n:; 
 end class <num-c>;
 
@@ -24,7 +26,6 @@ define class <if-c> (<expr-c>)
   constant slot if-c-test :: <expr-c>, required-init-keyword: test:;
   constant slot if-c-then :: <expr-c>, required-init-keyword: then:;
   constant slot if-c-else :: <expr-c>, required-init-keyword: else:;
-  required-init-keyword: test:, then:, else:; 
 end class <if-c>;
 
 define class <lam-c> (<expr-c>)
@@ -37,26 +38,29 @@ define class <app-c> (<expr-c>)
   constant slot app-c-args :: <list>, required-init-keyword: args:;
 end class <app-c>;
 
+
 // values and environments
+define constant <env> = <list>;
+
 define class <clos-v> (<object>)
-  constant slot clos-v-params :: <list>;
-  constant slot clos-v-body :: <expr-c>;
-  constant slot clos-v-env :: <env>;
+  constant slot clos-v-params :: <list>, required-init-keyword: params:;
+  constant slot clos-v-body :: <expr-c>, required-init-keyword: body:;
+  constant slot clos-v-env :: <env>, required-init-keyword: env:;
 end class <clos-v>;
 
 define class <prim-v> (<object>)
-  constant slot prim-v-name :: <symbol>; required-init-keyword: name:;
+  constant slot prim-v-name :: <symbol>, required-init-keyword: name:;
 end class <prim-v>;
 
 define class <drmg-binding> (<object>)
-  constant slot drmg-binding-name :: <symbol>; required-init-keyword: name:;
+  constant slot drmg-binding-name :: <symbol>, required-init-keyword: name:;
   constant slot drmg-binding-value, required-init-keyword: value:;
 end class <drmg-binding>;
 
-//drmg-error a helper function that adds DRMG to every error message
+// drmg-error a helper function that adds DRMG to every error message
 define function drmg-error (where :: <symbol>, message :: <string>, program)
   error(make(<simple-error>,
-              format-string("DRMG: %s: %s: %s", where, message, program),
+              format-string: ("DRMG: %s: %s: %s"),
               format-arguments: vector(where, message, program)));
 end function drmg-error;
 
@@ -80,7 +84,7 @@ define function numeric-divide (left, right)
   if (right == 0)
     drmg-error(#"interp", "zero division error", list(left, right))
   else
-    truncate/ (left right)
+    truncate/ (left, right)
   end if;
 end function numeric-divide;
 
@@ -91,6 +95,7 @@ end function less-than-eq?;
 define function numeric-equal? (left, right)
   left == right
 end function numeric-equal?;
+
 
 //env methods and primops
 
@@ -126,7 +131,7 @@ define function two-real-args (args)
   end if;
 end function two-real-args;
 
-//value-equal checks if two values are equal, including numbers, strings and booleans
+// value-equal checks if two values are equal, including numbers, strings and booleans
 define function value-equal (left, right)
   if (number-value?(left) & number-value?(right))
     numeric-equal?(left, right)
@@ -135,7 +140,7 @@ define function value-equal (left, right)
   elseif (instance? (left, <boolean>) & instance? (right, <boolean>))
     left == right
   else
-    false
+    #f
   end if;
 end function value-equal;
 
@@ -144,10 +149,29 @@ define function natural-number? (value)
   instance?(value, <integer>) & value >= 0
 end function natural-number?;
 
-//user signaled error
+// serialize
+define function serialize (value) => (s :: <string>)
+  if (instance?(value, <integer>))
+    integer-to-string(value)
+  elseif (value == #t)
+    "true"
+  elseif (value == #f)
+    "false"
+  elseif (instance? (value, <string>))
+    concatenate("\"", value, "\"")
+  elseif (instance?(value, <clos-v>))
+    "#<procedure>"
+  elseif (instance?(value, <prim-v>))
+    "#<primop>"
+  else
+    "#<unknown>"
+  end if
+end function serialize;
+
+// user signaled error
 define function user-error (value)
   error(make(<simple-error>,
-              format-string("DRMG: user error: %s", value),
+              format-string: ("DRMG: user error: %s"),
               format-arguments: vector(serialize(value))));
 end function user-error;
 
